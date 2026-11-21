@@ -9,12 +9,13 @@
 
 #include <Arduino.h>
 #include <LittleFS.h>
+#include <esp_rom_crc.h>
 #include <esp_ota_ops.h>
 #include <esp_partition.h>
 
 namespace espidi {
 
-constexpr const char *SDK_VERSION = "0.1.0";
+constexpr const char *SDK_VERSION = "0.2.0";
 
 // ---- Hardware (ESPidi HARDWARE.MD). Buttons and encoder: INPUT_PULLUP, active LOW.
 namespace pin {
@@ -33,6 +34,18 @@ constexpr uint8_t MIDI_TX = 10;
 constexpr uint8_t OLED_ADDR = 0x3C;
 constexpr uint8_t OLED_WIDTH = 128;
 constexpr uint8_t OLED_HEIGHT = 32;
+// Zero in old metadata means 32. The profile is protected by the slot-header CRC.
+inline uint8_t displayHeight() {
+  const auto *part = esp_partition_find_first(static_cast<esp_partition_type_t>(0x40),
+                                               ESP_PARTITION_SUBTYPE_ANY, "espidi");
+  uint8_t header[192];
+  if (!part || esp_partition_read(part, 0, header, sizeof(header)) != ESP_OK) return 32;
+  uint32_t stored;
+  memcpy(&stored, header + 188, sizeof(stored));
+  return memcmp(header, "ESPIDIHB", 8) == 0 && header[8] == 1 && header[9] == 0 &&
+         header[10] == 64 && header[11] == 0 && esp_rom_crc32_le(0, header, 188) == stored ? 64 : 32;
+}
+
 constexpr uint32_t MIDI_BAUD = 31250;
 
 // Name of the shared LittleFS partition (also the default of LittleFS.begin()).

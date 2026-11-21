@@ -1,0 +1,17 @@
+diff --git a/REDSEA/REDSEA.ino b/REDSEA/REDSEA.ino
+index d31bec6..a24da7b 100644
+--- a/REDSEA/REDSEA.ino
++++ b/REDSEA/REDSEA.ino
+@@ -1,3 +1,4 @@
++#include <ESPidiDisplay.h>
+ #include <Arduino.h>
+ #include <Wire.h>
+ #include <Adafruit_GFX.h>
+@@ -4586,6 +4587,7 @@ void setup() {
+   if (!display.begin(SSD1306_SWITCHCAPVCC, 0x3C)) {
+     while (1) delay(1000);
+   }
++  espidi::centerLegacyDisplay();
+   display.clearDisplay();
+   display.setTextSize(1);
+   display.setTextColor(SSD1306_WHITE);

@@ -2,6 +2,7 @@
 #include <string.h>
 #include "driver/i2c_master.h"
 #include "font.h"
+#include "slots.h"
 
 #define OLED_SDA  8
 #define OLED_SCL  9
@@ -9,7 +10,8 @@
 
 static i2c_master_dev_handle_t dev;
 static bool ok;
-static uint8_t frame[1 + OLED_W * OLED_H / 8];  // [0] — I2C control byte "data"
+static uint8_t height;
+static uint8_t frame[1 + OLED_W * 64 / 8];  // [0] — I2C control byte "data"
 static uint8_t *fb = frame + 1;
 
 static bool send_cmds(const uint8_t *cmds, size_t n)
@@ -39,18 +41,18 @@ bool oled_init(void)
     };
     if (i2c_master_bus_add_device(bus, &dev_cfg, &dev) != ESP_OK) return false;
 
-    // Same init as Adafruit_SSD1306 for a 128x32 panel with internal charge pump.
-    static const uint8_t init[] = {
+    height = slots_display_height();
+    const uint8_t init[] = {
         0xAE,             // display off
         0xD5, 0x80,       // clock divide
-        0xA8, 0x1F,       // multiplex: 32 rows
+        0xA8, height - 1, // multiplex ratio
         0xD3, 0x00,       // display offset
         0x40,             // start line 0
         0x8D, 0x14,       // charge pump on
         0x20, 0x00,       // horizontal addressing
         0xA1,             // segment remap
         0xC8,             // COM scan direction
-        0xDA, 0x02,       // COM pins for 128x32
+        0xDA, height == 64 ? 0x12 : 0x02, // panel COM wiring
         0x81, 0x8F,       // contrast
         0xD9, 0xF1,       // precharge
         0xDB, 0x40,       // VCOM detect
@@ -67,12 +69,13 @@ bool oled_init(void)
 
 void oled_clear(void)
 {
-    memset(fb, 0, OLED_W * OLED_H / 8);
+    memset(fb, 0, sizeof(frame) - 1);
 }
 
 void oled_pixel(int x, int y, bool on)
 {
     if (x < 0 || x >= OLED_W || y < 0 || y >= OLED_H) return;
+    y += (height - OLED_H) / 2;
     uint8_t bit = 1 << (y & 7);
     if (on) fb[x + (y >> 3) * OLED_W] |= bit;
     else fb[x + (y >> 3) * OLED_W] &= ~bit;
@@ -125,7 +128,7 @@ void oled_text_center(int y, const char *s, int scale, bool on)
 void oled_flush(void)
 {
     if (!ok) return;
-    static const uint8_t window[] = {0x21, 0, OLED_W - 1, 0x22, 0, OLED_H / 8 - 1};
+    const uint8_t window[] = {0x21, 0, OLED_W - 1, 0x22, 0, height / 8 - 1};
     if (!send_cmds(window, sizeof(window))) return;
-    i2c_master_transmit(dev, frame, sizeof(frame), 100);
+    i2c_master_transmit(dev, frame, 1 + OLED_W * height / 8, 100);
 }

@@ -9,7 +9,7 @@ Humans: the same content with explanations is in [docs/FIRMWARE_GUIDE.md](docs/F
 
 ### Context
 
-- Board: ESPidi = ESP32-C3 Super Mini, 4 MB flash, SSD1306 128×32 OLED, rotary encoder, 3 buttons, DIN MIDI in/out.
+- Board: ESPidi = ESP32-C3 Super Mini, 4 MB flash, SSD1306 OLED (128×32 / 128×64, selected in the composer), rotary encoder, 3 buttons, DIN MIDI in/out.
 - The HUB owns the bootloader, the partition table and slot selection. Your firmware is a plain app image installed into slot 1 or slot 2.
 - A correct firmware does not need to know about the HUB. The SDK (`sdk/ESPidiHub/src/ESPidiHub.h`, header-only) adds a name for the HUB menu, safe file storage and a way back to the HUB.
 

@@ -69,7 +69,7 @@ Written by the installer, read by the HUB (`hub/main/slots.c`). Little-endian. S
 |---|---|---|
 | 0 | 8 | magic `ESPIDIHB` |
 | 8 | 2 | format = 1 |
-| 10 | 2 | reserved = 0 |
+| 10 | 2 | display profile (little endian): 0 = legacy/32 rows, 64 = 64 rows; unrecognized or invalid metadata falls back to 32 |
 | 12 | 88 × 2 | slot 1, slot 2 |
 | 188 | 4 | CRC-32 (zlib) of bytes 0–187 |
 
@@ -181,3 +181,5 @@ A stock M-VAVE SMC-PAD Pro as a controller for firmwares; the protocol is the SM
 
 ## Planned
 - Settle the kit's open questions on a real pad (PAD LAB), then decide `fullSync`'s default.
+
+The display profile is covered by the existing metadata CRC. Slot updates preserve it. The browser can upgrade an older factory HUB app when selecting 64 rows without erasing NVS, LittleFS or kept slots. The second-stage bootloader selects partitions only; the factory HUB app initializes the OLED.

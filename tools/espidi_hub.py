@@ -214,8 +214,8 @@ def _str(b: bytes) -> str:
     return b.split(b"\0", 1)[0].decode("ascii", "replace")
 
 
-def pack_meta(slots: List[SlotMeta], covers: Optional[List[Optional[bytes]]] = None) -> bytes:
-    body = META_HEAD.pack(META_MAGIC, META_FORMAT, 0)
+def pack_meta(slots: List[SlotMeta], covers: Optional[List[Optional[bytes]]] = None, display_height: int = 32) -> bytes:
+    body = META_HEAD.pack(META_MAGIC, META_FORMAT, 64 if display_height == 64 else 0)
     for m in slots:
         body += META_SLOT.pack(_field(m.id, 16), _field(m.name, 24), _field(m.version, 16),
                                _field(m.author, 24), m.image_size, m.image_crc32)
@@ -484,7 +484,7 @@ def inspect_image(data: bytes) -> ImageInfo:
 
 
 def build_image(bootloader: bytes, hub: bytes, slots: List[Optional[bytes]], metas: List[SlotMeta],
-                covers: Optional[List[Optional[bytes]]] = None) -> bytes:
+                covers: Optional[List[Optional[bytes]]] = None, display_height: int = 32) -> bytes:
     """Fresh-install image from 0x0 to the end of the firmware area (web/espidi.js buildImage).
     Flashed at 0x0 it also clears NVS; the file partition is not part of it."""
     layout = empty_layout()
@@ -498,7 +498,7 @@ def build_image(bootloader: bytes, hub: bytes, slots: List[Optional[bytes]], met
 
     put(BOOTLOADER_OFFSET, bootloader)
     put(PT_OFFSET, build_table(layout.partitions()))
-    put(META_OFFSET, pack_meta(metas, covers))
+    put(META_OFFSET, pack_meta(metas, covers, display_height))
     put(HUB_OFFSET, hub)
     for i, data in enumerate(slots):
         if data:
@@ -819,7 +819,11 @@ def read_state(args):
     for i in range(SLOTS):
         if not meta[i].image_size and layout.slot[i] == PLACEHOLDER:
             layout.slot[i] = 0  # placeholder entry of an empty slot
-    return layout, meta, covers
+    body = META_HEAD.size + SLOTS * META_SLOT.size
+    valid = (sector[:8] == META_MAGIC and struct.unpack_from("<H", sector, 8)[0] == META_FORMAT
+             and zlib.crc32(sector[:body]) == struct.unpack_from("<I", sector, body)[0])
+    display_height = 64 if valid and sector[10:12] == b"\x40\x00" else 32
+    return layout, meta, covers, display_height
 
 
 # ---------------------------------------------------------------------------
@@ -876,11 +880,19 @@ def cmd_table(args) -> int:
     return 0
 
 
+def check_display_build(hub: bytes, height: int) -> None:
+    if height == 64:
+        version = re.match(r"(\d+)\.(\d+)", inspect_image(hub).app_version)
+        if not version or tuple(map(int, version.groups())) < (0, 2):
+            raise SystemExit("128x64 needs HUB 0.2 or newer; use --hub-dir web/hub")
+
+
 def cmd_image(args) -> int:
     with open(os.path.join(args.hub_dir, "bootloader.bin"), "rb") as f:
         bootloader = f.read()
     with open(os.path.join(args.hub_dir, "espidi_hub.bin"), "rb") as f:
         hub = f.read()
+    check_display_build(hub, args.display_height)
     slots, metas = [], []
     for path in (args.slot1, args.slot2):
         if not path:
@@ -904,7 +916,7 @@ def cmd_image(args) -> int:
             covers.append(load_cover(cover_path))
         else:
             covers.append(inspect_image(slots[i]).cover if slots[i] else None)
-    image = build_image(bootloader, hub, slots, metas, covers)
+    image = build_image(bootloader, hub, slots, metas, covers, args.display_height)
     with open(args.out, "wb") as f:
         f.write(image)
     print(f"wrote {args.out} ({fmt_size(len(image))}). Flash it with:\n"
@@ -914,8 +926,9 @@ def cmd_image(args) -> int:
 
 
 def cmd_info(args) -> int:
-    layout, meta, covers = read_state(args)
+    layout, meta, covers, display_height = read_state(args)
     print_layout(layout, meta, covers)
+    print(f"OLED: 128x{display_height}")
     return 0
 
 
@@ -1011,6 +1024,7 @@ def cmd_base(args) -> int:
         def load(name):
             return fetch(f"{RELEASES}/{tag}/{name}")
     bootloader, hub = load("bootloader.bin"), load("espidi_hub.bin")
+    check_display_build(hub, args.display_height)
     if not args.yes:
         answer = input("This erases the whole flash, including all settings. Continue? [y/N] ")
         if answer.strip().lower() != "y":
@@ -1019,7 +1033,7 @@ def cmd_base(args) -> int:
     write_flash(args, [
         (BOOTLOADER_OFFSET, bootloader),
         (PT_OFFSET, build_table(empty_layout().partitions())),
-        (META_OFFSET, pack_meta([SlotMeta() for _ in range(SLOTS)])),
+        (META_OFFSET, pack_meta([SlotMeta() for _ in range(SLOTS)], display_height=args.display_height)),
         (HUB_OFFSET, hub),
     ])
     print("ESPidi HUB installed. Next: install --slot 1 <firmware.bin>")
@@ -1041,7 +1055,7 @@ def cmd_install(args) -> int:
         print(f"WARNING: {w}")
     own = repo_cover or info.cover
     cover = None if args.no_cover else (load_cover(args.cover, args.invert_cover) if args.cover else own)
-    layout, meta, covers = read_state(args)
+    layout, meta, covers, display_height = read_state(args)
     new = layout.with_slot(i, len(data))
     meta[i] = slot_meta_for(data, info, args, fallback)
     covers[i] = cover
@@ -1049,20 +1063,20 @@ def cmd_install(args) -> int:
     # Image first: until the partition table changes, the old table still describes the
     # device, and a half-written slot simply fails image validation (the HUB starts).
     write_flash(args, [(new.offset(i), data)])
-    write_flash(args, [(PT_OFFSET, build_table(new.partitions())), (META_OFFSET, pack_meta(meta, covers))])
+    write_flash(args, [(PT_OFFSET, build_table(new.partitions())), (META_OFFSET, pack_meta(meta, covers, display_height))])
     print_layout(new, meta, covers)
     return 0
 
 
 def cmd_remove(args) -> int:
     i = args.slot - 1
-    layout, meta, covers = read_state(args)
+    layout, meta, covers, display_height = read_state(args)
     new = layout.with_slot(i, 0)
     meta[i] = SlotMeta()
     covers[i] = None
     # Erase first: the placeholder entry must not start with a leftover image header.
     esptool(args, "erase_region", hex(new.offset(i)), hex(PLACEHOLDER))
-    write_flash(args, [(PT_OFFSET, build_table(new.partitions())), (META_OFFSET, pack_meta(meta, covers))])
+    write_flash(args, [(PT_OFFSET, build_table(new.partitions())), (META_OFFSET, pack_meta(meta, covers, display_height))])
     print_layout(new, meta, covers)
     return 0
 
@@ -1091,6 +1105,7 @@ def main(argv=None) -> int:
     p.set_defaults(func=cmd_table)
 
     p = sub.add_parser("image", help="build one fresh-install image: HUB + up to two firmwares")
+    p.add_argument("--display-height", type=int, choices=(32, 64), default=32)
     p.add_argument("--hub-dir", required=True, help="folder with bootloader.bin and espidi_hub.bin")
     p.add_argument("--slot1")
     p.add_argument("--slot2")
@@ -1116,6 +1131,7 @@ def main(argv=None) -> int:
     p.set_defaults(func=cmd_info)
 
     p = sub.add_parser("base", help="first install: erase flash, write bootloader and HUB")
+    p.add_argument("--display-height", type=int, choices=(32, 64), default=32)
     device(p)
     p.add_argument("--hub-dir", help="folder with bootloader.bin and espidi_hub.bin (default: GitHub release)")
     p.add_argument("--release", default="latest", help="release tag to download (default: latest)")

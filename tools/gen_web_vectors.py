@@ -52,6 +52,9 @@ def main() -> None:
     v["meta"].append({"slots": [m.__dict__ for m in metas], "md5": md5(hub.pack_meta(metas))})
     v["meta"].append({"slots": [hub.SlotMeta().__dict__] * 2, "md5": md5(hub.pack_meta([hub.SlotMeta()] * 2))})
 
+    v["meta"].append({"slots": [m.__dict__ for m in metas], "displayHeight": 64,
+                      "md5": md5(hub.pack_meta(metas, display_height=64))})
+
     # legacy-no-sdk.bin — RED SEA 1.0, прошивка без дескриптора ESPidi (не по SDK).
     for name in ("../testdata/legacy-no-sdk.bin", "redsea-1.1.bin", "template-0.1.1.bin"):
         info = hub.inspect_image(catalog_file(name))

@@ -6,6 +6,7 @@
 #include <Adafruit_SSD1306.h>
 #include <Preferences.h>
 #include <ESPidiHub.h>
+#include <ESPidiDisplay.h>
 #include "cover.h"   // ESPIDI_COVER(...): the 64x32 picture the HUB shows next to the name
 
 ESPIDI_FIRMWARE("template", "TEMPLATE", "0.1.1", "Your Name");
@@ -30,6 +31,7 @@ void setup() {
 
   Wire.begin(pin::OLED_SDA, pin::OLED_SCL);
   display.begin(SSD1306_SWITCHCAPVCC, espidi::OLED_ADDR);
+  espidi::centerLegacyDisplay();
   midi.begin(espidi::MIDI_BAUD, SERIAL_8N1, pin::MIDI_RX, pin::MIDI_TX);
 
   // Settings: your own NVS namespace (= descriptor id). Never call nvs_flash_erase().

@@ -1,5 +1,5 @@
-// SSD1306 128x32 over I2C (ESPidi: SDA GPIO8, SCL GPIO9, address 0x3C).
-// Draws into a 512-byte framebuffer; oled_flush() sends it to the display.
+// SSD1306 128x32/64 over I2C (ESPidi: SDA GPIO8, SCL GPIO9, address 0x3C).
+// Centers a 128x32 logical viewport in the physical framebuffer; oled_flush() sends it to the display.
 // If the display is missing, every call is a no-op and the HUB still works.
 #pragma once
 #include <stdbool.h>

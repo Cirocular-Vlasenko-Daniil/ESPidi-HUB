@@ -15,6 +15,7 @@ typedef struct {
     uint8_t cover[256];           // 64x32, 1 bit, see docs/ARCHITECTURE.md
 } hub_slot_t;
 
+uint8_t slots_display_height(void);
 void slots_load(hub_slot_t slot[HUB_SLOTS]);
 int  slots_index_of(const esp_partition_t *part);   // 0/1, -1 if not a slot
 uint32_t slots_free_bytes(const hub_slot_t slot[HUB_SLOTS]);

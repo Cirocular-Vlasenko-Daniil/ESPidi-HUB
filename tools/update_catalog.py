@@ -37,7 +37,20 @@ def sync(fw: dict, others: set) -> str:
     fw.update(id=d.id or fw["id"], name=d.name, version=d.version, author=d.author, file=f"{stem}.bin")
     if m.get("summary"):
         fw["summary"] = m["summary"] if isinstance(m["summary"], dict) else {"en": m["summary"]}
-    write(fw["file"], rep.firmware)
+    firmware = rep.firmware
+    # A locally rebuilt display-compatible app replaces only its exact upstream build.
+    # Continue normal upstream updates when a new release appears.
+    display_build = fw.get("displayBuild")
+    if display_build:
+        upstream_hash = hashlib.sha256(firmware).hexdigest()
+        local_path = os.path.join(DIR, fw["file"])
+        if upstream_hash == display_build["baseSha256"] and os.path.isfile(local_path):
+            with open(local_path, "rb") as f:
+                candidate = f.read()
+            if hashlib.sha256(candidate).hexdigest() == display_build["sha256"]:
+                firmware = candidate
+        fw["displayProfiles"] = [32, 64] if hashlib.sha256(firmware).hexdigest() == display_build["sha256"] else [32]
+    write(fw["file"], firmware)
     if rep.cover:
         fw["cover"] = f"{stem}.cover.png"
         write(fw["cover"], hub.cover_png(rep.cover))

@@ -190,3 +190,11 @@ Build in DIO: `CONFIG_ESPTOOLPY_FLASHMODE_DIO=y` in `sdkconfig.defaults`. The sh
 - [ ] Files (if used) live in `/<id>/` and survive a reinstall of the other slot.
 - [ ] Nothing in the code formats, erases or does OTA.
 - [ ] `repo owner/repo` passes: the composer can load the published version with its cover.
+
+### 32- and 64-row OLED profiles (HUB / SDK 0.2)
+
+Select the physical panel in the composer. On a 64-row SSD1306 the HUB and rebuilt legacy layouts occupy rows 16–47, without scaling. Covers remain 64×32. Missing profiles default to 32 rows.
+
+- Legacy Adafruit SSD1306: keep the 128×32 framebuffer. Include `<ESPidiDisplay.h>` and call `espidi::centerLegacyDisplay()` after each successful display initialization, before starting any display task. Pass your Wire bus and address if not using the default.
+- Native layouts: read `espidi::displayHeight()` during setup, instantiate your driver for that physical height, and use all available rows. Do not also call the legacy helper.
+- A third-party binary owns the panel after launch and can reset its configuration. Rebuild or verify such apps individually.

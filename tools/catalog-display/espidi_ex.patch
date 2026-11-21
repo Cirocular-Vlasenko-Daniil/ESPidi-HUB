@@ -1,0 +1,17 @@
+diff --git a/Firmware/ESPidi/hardware.cpp b/Firmware/ESPidi/hardware.cpp
+index 09cd7c1..a275d9e 100644
+--- a/Firmware/ESPidi/hardware.cpp
++++ b/Firmware/ESPidi/hardware.cpp
+@@ -1,3 +1,4 @@
++#include <ESPidiDisplay.h>
+ #include "hardware.h"
+ 
+ Adafruit_SSD1306 display(OLED_WIDTH, OLED_HEIGHT, &Wire, -1);
+@@ -12,6 +13,7 @@ void hw_initDisplay() {
+         display.begin(SSD1306_SWITCHCAPVCC, 0x3D);
+         oledAddr = 0x3D;
+     }
++    espidi::centerLegacyDisplay(Wire, oledAddr);
+     display.clearDisplay();
+     display.setTextSize(2);
+     display.setCursor(15, 5);

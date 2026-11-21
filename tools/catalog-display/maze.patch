@@ -1,0 +1,17 @@
+diff --git a/MAZE/maze_hw.cpp b/MAZE/maze_hw.cpp
+index 9dd0317..4381508 100644
+--- a/MAZE/maze_hw.cpp
++++ b/MAZE/maze_hw.cpp
+@@ -1,3 +1,4 @@
++#include <ESPidiDisplay.h>
+ // MAZE — всё, что про плату ESPidi: экран, MIDI, кнопки, энкодер, клок, файлы.
+ // Логика — в maze_core и maze_ui (они же гоняются тестами на хосте), здесь только железо.
+ // Экран, очередь MIDI, задача движка и энкодер — как в RED SEA, там они проверены на этой плате.
+@@ -485,6 +486,7 @@ void setup() {
+   for (uint8_t p : {pin::PLAY, pin::TAP, pin::PAGE, pin::ENC_SW, pin::ENC_A, pin::ENC_B}) pinMode(p, INPUT_PULLUP);
+   Wire.begin(espidi::pin::OLED_SDA, espidi::pin::OLED_SCL);
+   display.begin(SSD1306_SWITCHCAPVCC, espidi::OLED_ADDR);
++  espidi::centerLegacyDisplay();
+   display.clearDisplay();
+   display.display();
+   midi.begin(espidi::MIDI_BAUD, SERIAL_8N1, espidi::pin::MIDI_RX, espidi::pin::MIDI_TX);

@@ -21,7 +21,7 @@ typedef struct __attribute__((packed)) {
 typedef struct __attribute__((packed)) {
     char magic[8];
     uint16_t format;
-    uint16_t reserved;
+    uint16_t display_profile;
     meta_slot_t slot[HUB_SLOTS];
     uint32_t crc32;
 } meta_t;
@@ -86,6 +86,12 @@ static bool read_meta(meta_t *m)
     if (!p || esp_partition_read(p, 0, m, sizeof(*m)) != ESP_OK) return false;
     if (memcmp(m->magic, META_MAGIC, 8) != 0 || m->format != META_FORMAT) return false;
     return crc32((const uint8_t *)m, offsetof(meta_t, crc32)) == m->crc32;
+}
+
+uint8_t slots_display_height(void)
+{
+    meta_t meta;
+    return read_meta(&meta) && meta.display_profile == 64 ? 64 : 32;
 }
 
 static bool read_cover(int slot, uint8_t *out)
