@@ -4,7 +4,7 @@
     {
       "id": "redsea",
       "name": "RED SEA",
-      "version": "1.1",
+      "version": "1.2",
       "channel": "stable",
       "author": "Daniil Vlasenko",
       "summary": {
@@ -12,18 +12,13 @@
         "ru": "Погодный MIDI CC-модулятор и секвенсор: MIDI-каналы на каждый параметр, длина нот, Freeze Roll, свинг и движок TWST."
       },
       "source": "Cirocular-Vlasenko-Daniil/Red-Sea@main",
-      "file": "redsea-1.1.bin",
-      "cover": "redsea-1.1.cover.png",
+      "file": "redsea-1.2.bin",
+      "cover": "redsea-1.2.cover.png",
       "screen": "redsea.png",
       "repo": "https://github.com/Cirocular-Vlasenko-Daniil/Red-Sea",
-      "size": 450512,
-      "sha256": "d396e643c4ac371954b096bf265f4c5c21ea56cbc23ee97733d4479168809d16",
-      "commit": "279f682a17115b0d3da31d18f4ccf01d336ac80d",
-      "displayBuild": {
-        "baseSha256": "27f21ebdea02f1da337158e51db09b35ac211162a03f4af655ee5dee63581ac4",
-        "sha256": "d396e643c4ac371954b096bf265f4c5c21ea56cbc23ee97733d4479168809d16",
-        "commit": "279f682a17115b0d3da31d18f4ccf01d336ac80d"
-      },
+      "size": 444848,
+      "sha256": "704a4af2f7317f368f441a4464e5af4332044457438da40c5dcfd518d3afdaa7",
+      "commit": "4a85c20671b56f9167c2342a7844c4039db9ab3d",
       "displayProfiles": [
         32,
         64
