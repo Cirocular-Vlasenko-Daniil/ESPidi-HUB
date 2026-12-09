@@ -1,5 +1,5 @@
 diff --git a/Trajectories/trajectories.cpp b/Trajectories/trajectories.cpp
-index a545ee7..690c358 100644
+index f0476ae..a51e67f 100644
 --- a/Trajectories/trajectories.cpp
 +++ b/Trajectories/trajectories.cpp
 @@ -1,3 +1,4 @@
@@ -7,11 +7,11 @@ index a545ee7..690c358 100644
  // ============================================================
  // Trajectories — модульный слотовый гармонический секвенсер/модулятор
  // ESP32-C3 / платформа ESPidi (энкодер с кнопкой, PLAY/TAP/PAGE,
-@@ -4602,6 +4603,7 @@ void setup() {
+@@ -4861,6 +4862,7 @@ void setup() {
    if (!display.begin(SSD1306_SWITCHCAPVCC, 0x3C)) {
      while (1) delay(1000);
    }
 +  espidi::centerLegacyDisplay();
    display.clearDisplay();
    display.setTextSize(1);
-   display.setTextColor(SSD1306_WHITE);
+   display.setTextWrap(false);

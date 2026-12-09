@@ -27,24 +27,24 @@
     {
       "id": "trajectories",
       "name": "Trajectories",
-      "version": "0.4 beta",
+      "version": "0.7 beta",
       "channel": "beta",
       "author": "Daniil Vlasenko",
       "summary": {
-        "en": "Modular slot sequencer: four slots, 17 modules, chained through ARM, one Scale Engine over everything, modulation routed slot to parameter.",
-        "ru": "Модульный слотовый секвенсер: четыре слота, 17 модулей, цепочки через ARM, общий Scale Engine, модуляция от слота к параметру."
+        "en": "Modular slot sequencer: four slots, 18 modules, chained through ARM, one Scale Engine over everything, modulation routed slot to parameter.",
+        "ru": "Модульный слотовый секвенсер: четыре слота, 18 модулей, цепочки через ARM, общий Scale Engine, модуляция от слота к параметру."
       },
-      "source": "Cirocular-Vlasenko-Daniil/Trajectories@main",
-      "file": "trajectories-0.4-beta.bin",
-      "cover": "trajectories-0.4-beta.cover.png",
+      "source": "Cirocular-Vlasenko-Daniil/Trajectories@beta/trajectories-fixes",
+      "file": "trajectories-0.7-beta.bin",
+      "cover": "trajectories-0.7-beta.cover.png",
       "repo": "https://github.com/Cirocular-Vlasenko-Daniil/Trajectories",
-      "size": 440368,
-      "sha256": "8b91a3efe3777719e563f734ed62fe073984b6b62db7e9d90fbfb0a011ed5b27",
-      "commit": "c3a0950bc4228a304be86e996b1fcf3433db31e9",
+      "size": 436960,
+      "sha256": "4ba65fc9763c549dadd59c2e64e8c5df9bdf230a30f1efaf86b7da95a0f419a9",
+      "commit": "e707b73983283b457016073bc63899a2984276d0",
       "displayBuild": {
-        "baseSha256": "61f378fdd43f7a9557cc7a24b66268ea1db180580d6a7571fe0e6063d8e2fcbc",
-        "sha256": "8b91a3efe3777719e563f734ed62fe073984b6b62db7e9d90fbfb0a011ed5b27",
-        "commit": "c3a0950bc4228a304be86e996b1fcf3433db31e9"
+        "baseSha256": "a6248adb239a3504500ec20e80eb6129aaf5a4173e5d93607b05b6e818829222",
+        "sha256": "4ba65fc9763c549dadd59c2e64e8c5df9bdf230a30f1efaf86b7da95a0f419a9",
+        "commit": "e707b73983283b457016073bc63899a2984276d0"
       },
       "displayProfiles": [
         32,
