@@ -40,7 +40,7 @@
       "repo": "https://github.com/Cirocular-Vlasenko-Daniil/Trajectories",
       "size": 437552,
       "sha256": "ea17a6b66d3a86f7eafc09c41633692fd34b3752a3bd15e48b698e9879c8a618",
-      "commit": "7a26f1b94d4d7e34592cb594d98eca1c4ebbbc22",
+      "commit": "0db4f732176e88fc1307e4631a0ae1cdb00c5bf4",
       "displayBuild": {
         "baseSha256": "77dce55db981001f153e742c5fdeba779173fd25e9795d0f7efdc60b3b7b8221",
         "sha256": "ea17a6b66d3a86f7eafc09c41633692fd34b3752a3bd15e48b698e9879c8a618",
@@ -49,7 +49,8 @@
       "displayProfiles": [
         32,
         64
-      ]
+      ],
+      "manual": "MANUAL.md"
     },
     {
       "id": "maze",
