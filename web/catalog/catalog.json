@@ -27,7 +27,7 @@
     {
       "id": "trajectories",
       "name": "Trajectories",
-      "version": "0.7 beta",
+      "version": "0.8 beta",
       "channel": "beta",
       "author": "Daniil Vlasenko",
       "summary": {
@@ -35,16 +35,16 @@
         "ru": "Модульный слотовый секвенсер: четыре слота, 18 модулей, цепочки через ARM, общий Scale Engine, модуляция от слота к параметру."
       },
       "source": "Cirocular-Vlasenko-Daniil/Trajectories@beta/trajectories-fixes",
-      "file": "trajectories-0.7-beta.bin",
-      "cover": "trajectories-0.7-beta.cover.png",
+      "file": "trajectories-0.8-beta.bin",
+      "cover": "trajectories-0.8-beta.cover.png",
       "repo": "https://github.com/Cirocular-Vlasenko-Daniil/Trajectories",
-      "size": 436960,
-      "sha256": "4ba65fc9763c549dadd59c2e64e8c5df9bdf230a30f1efaf86b7da95a0f419a9",
-      "commit": "e707b73983283b457016073bc63899a2984276d0",
+      "size": 437552,
+      "sha256": "ea17a6b66d3a86f7eafc09c41633692fd34b3752a3bd15e48b698e9879c8a618",
+      "commit": "7a26f1b94d4d7e34592cb594d98eca1c4ebbbc22",
       "displayBuild": {
-        "baseSha256": "a6248adb239a3504500ec20e80eb6129aaf5a4173e5d93607b05b6e818829222",
-        "sha256": "4ba65fc9763c549dadd59c2e64e8c5df9bdf230a30f1efaf86b7da95a0f419a9",
-        "commit": "e707b73983283b457016073bc63899a2984276d0"
+        "baseSha256": "77dce55db981001f153e742c5fdeba779173fd25e9795d0f7efdc60b3b7b8221",
+        "sha256": "ea17a6b66d3a86f7eafc09c41633692fd34b3752a3bd15e48b698e9879c8a618",
+        "commit": "7a26f1b94d4d7e34592cb594d98eca1c4ebbbc22"
       },
       "displayProfiles": [
         32,
